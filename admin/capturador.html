@@ -6,304 +6,57 @@
   <title>EDRunners — Capturador de Inventario Inteligente</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182133;
-      --border: #263248;
-      --text: #eef3fb;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --ok: #22c55e;
-      --warn: #eab308;
-      --err: #ef4444;
-      --info: #38bdf8;
-      --radius: 12px;
+      --bg: #0b0f17; --surface: #121826; --surface-2: #182133; --border: #263248;
+      --text: #eef3fb; --muted: #94a3b8; --accent: #f97316; --accent-hover: #ea580c;
+      --ok: #22c55e; --warn: #eab308; --info: #38bdf8; --radius: 12px;
     }
-
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 15, 23, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent), #fb923c);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #0b0f17;
-      font-size: 14px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(11,15,23,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), #fb923c); display: grid; place-items: center; font-weight: 800; color: #0b0f17; font-size: 14px; }
     .brand h1 { font-size: 15px; margin: 0; }
     .brand small { color: var(--muted); font-size: 12px; display: block; }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-    }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
     .pill.ok { color: var(--ok); border-color: rgba(34,197,94,.35); }
     .pill.warn { color: var(--warn); border-color: rgba(234,179,8,.35); }
-
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      padding: 12px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-weight: 600;
-      cursor: pointer;
-      transition: .15s;
-    }
-    .tab-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 1px var(--accent);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 680px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
-    }
+    main { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, textarea, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     textarea { min-height: 76px; resize: vertical; }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0b0f17;
-    }
-    .btn.primary:hover { background: var(--accent-hover); }
-    .btn.ok {
-      background: rgba(34,197,94,.16);
-      border-color: rgba(34,197,94,.45);
-      color: #86efac;
-    }
+    .btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 10px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0f17; }
+    .btn.ok { background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.45); color: #86efac; }
     .btn.sm { padding: 7px 10px; font-size: 12px; }
-
-    .preview-box {
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      text-align: center;
-      background: var(--bg);
-      margin-bottom: 12px;
-    }
-    .preview-box img {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 8px;
-      object-fit: contain;
-    }
-
-    .ai-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      margin-top: 12px;
-    }
-    .ai-box h3 {
-      margin: 0 0 8px;
-      font-size: 13px;
-      color: var(--info);
-    }
-
-    .queue-item {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .queue-top {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
-    .queue-thumb {
-      width: 92px;
-      height: 92px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
+    .preview-box { border: 1px dashed var(--border); border-radius: var(--radius); padding: 12px; text-align: center; background: var(--bg); margin-bottom: 12px; }
+    .preview-box img { max-width: 100%; max-height: 240px; border-radius: 8px; object-fit: contain; }
+    .ai-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-top: 12px; }
+    .ai-box h3 { margin: 0 0 8px; font-size: 13px; color: var(--info); }
+    .queue-item { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .queue-top { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    .queue-thumb { width: 92px; height: 92px; border-radius: 8px; object-fit: cover; background: var(--bg); border: 1px solid var(--border); flex-shrink: 0; }
     .queue-meta { flex: 1; min-width: 220px; }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-bottom: 6px; }
     .badge.pend { background: rgba(234,179,8,.18); color: #fde047; }
     .badge.listo { background: rgba(34,197,94,.18); color: #86efac; }
-
-    .queue-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .url-inline {
-      display: none;
-      margin-top: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .queue-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .url-inline { display: none; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
     .url-inline.open { display: flex; }
     .url-inline input { flex: 1; min-width: 220px; }
-
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 50;
-      background: var(--surface-2);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.45);
-      display: none;
-      max-width: 340px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.72);
-      display: none;
-      place-items: center;
-      z-index: 60;
-      padding: 16px;
-    }
+    .toast { position: fixed; bottom: 16px; right: 16px; z-index: 50; background: var(--surface-2); border: 1px solid var(--accent); color: var(--text); padding: 11px 14px; border-radius: 10px; font-size: 13px; display: none; max-width: 340px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; place-items: center; z-index: 60; padding: 16px; }
     .modal-backdrop.open { display: grid; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      max-width: 960px;
-      width: 100%;
-      max-height: 85vh;
-      overflow: auto;
-      padding: 16px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: left;
-      vertical-align: top;
-    }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-width: 960px; width: 100%; max-height: 85vh; overflow: auto; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: var(--surface-2); color: var(--info); }
     .hidden { display: none; }
   </style>
@@ -314,7 +67,7 @@
       <div class="logo">ED</div>
       <div>
         <h1>EDRunners Capturador</h1>
-        <small>Modo Cola / Borrador → Google Sheets (COLA_PENDIENTE)</small>
+        <small>Nube ImgBB → Google Sheets (COLA_PENDIENTE)</small>
       </div>
     </div>
     <div class="header-actions">
@@ -326,22 +79,15 @@
 
   <main>
     <div class="tabs">
-      <button id="tabCapture" class="tab-btn active" onclick="cambiarTab('capture')">
-        Nueva Captura
-      </button>
-      <button id="tabQueue" class="tab-btn" onclick="cambiarTab('queue')">
-        Cola Pendiente (<span id="queueCount">0</span>)
-      </button>
+      <button id="tabCapture" class="tab-btn active" onclick="cambiarTab('capture')">Nueva Captura</button>
+      <button id="tabQueue" class="tab-btn" onclick="cambiarTab('queue')">Cola Pendiente (<span id="queueCount">0</span>)</button>
     </div>
 
-    <!-- PESTAÑA 1: NUEVA CAPTURA -->
     <section id="viewCapture">
       <div class="card">
         <div class="preview-box">
           <img id="capturePreview" src="" alt="Vista previa" class="hidden" />
-          <div id="capturePlaceholder" style="color: var(--muted); font-size: 13px;">
-            Toma o selecciona una foto del producto para iniciar el borrador.
-          </div>
+          <div id="capturePlaceholder" style="color: var(--muted); font-size: 13px;">Toma o selecciona una foto del producto para subirla a la nube.</div>
         </div>
 
         <div class="grid-2">
@@ -352,7 +98,7 @@
           <div>
             <label for="origenSelect">Origen inicial de imagen</label>
             <select id="origenSelect">
-              <option value="POR_SUBIR">POR_SUBIR (editar / subir en PC)</option>
+              <option value="IMGBB_CLOUD">IMGBB_CLOUD (subir automáticamente)</option>
               <option value="ENLACE_EXTERNO">ENLACE_EXTERNO (agregar URL luego)</option>
             </select>
           </div>
@@ -376,7 +122,7 @@
 
         <div style="margin-top: 12px;">
           <label for="notasInput">Notas rápidas / nombre / funciones</label>
-          <textarea id="notasInput" placeholder="Ej. Prensa térmica portátil Calogy para gorras, placa curva 410°F, incluye base"></textarea>
+          <textarea id="notasInput" placeholder="Ej. Prensa térmica portátil Calogy para gorras"></textarea>
         </div>
 
         <div class="ai-box">
@@ -386,34 +132,30 @@
           </div>
           <div style="margin-top:8px;">
             <label for="nombreIA">NOMBRE</label>
-            <input id="nombreIA" type="text" placeholder="Se genera automáticamente al escribir notas" />
+            <input id="nombreIA" type="text" />
           </div>
           <div style="margin-top:8px;">
             <label for="specsIA">ESPECIFICACIONES (separadas por /)</label>
-            <input id="specsIA" type="text" placeholder="📦 Característica 1 / ⚡ Característica 2" />
+            <input id="specsIA" type="text" />
           </div>
           <div style="margin-top:8px;">
             <label for="descIA">DESCRIPCIÓN (sin comas)</label>
-            <textarea id="descIA" placeholder="Descripción comercial sin comas"></textarea>
+            <textarea id="descIA"></textarea>
           </div>
         </div>
 
         <div style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn primary" style="flex:1;" onclick="guardarEnCola()">
-            Guardar en Cola Borrador (Google Sheets)
-          </button>
+          <button type="button" class="btn primary" style="flex:1;" onclick="guardarEnCola()">Subir foto a nube y guardar en Cola</button>
           <button type="button" class="btn" onclick="limpiarFormulario()">Limpiar</button>
         </div>
       </div>
     </section>
 
-    <!-- PESTAÑA 2: COLA PENDIENTE -->
     <section id="viewQueue" class="hidden">
       <div id="queueList"></div>
     </section>
   </main>
 
-  <!-- MODAL ESTRUCTURA SHEETS -->
   <div id="sheetsModal" class="modal-backdrop" onclick="if(event.target===this) cerrarModalSheets()">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -450,7 +192,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3600);
     }
 
     function setSyncStatus(text, type = "warn") {
@@ -476,22 +218,42 @@
       const notas = (document.getElementById("notasInput").value || "").trim();
       const proveedor = (document.getElementById("proveedorInput").value || "").trim();
       if (!notas) return;
-
       const partes = notas.split(/[\n.]+/).map(s => s.trim()).filter(Boolean);
-      const nombre = partes[0].slice(0, 90);
-      const specs = [
+      document.getElementById("nombreIA").value = partes[0].slice(0, 90);
+      document.getElementById("specsIA").value = [
         "📦 " + (partes[0] || "Producto EDRunners"),
         partes[1] ? "⚙️ " + partes[1] : "⚡ Calidad verificada",
         proveedor ? "🏪 Disponible en " + proveedor : "🚚 Envío disponible"
       ].join(" / ");
-
-      const desc = limpiarSinComas(
+      document.getElementById("descIA").value = limpiarSinComas(
         `${notas} Producto disponible en catalogo EDRunners con revision previa de calidad y entrega rapida`
       );
+    }
 
-      document.getElementById("nombreIA").value = nombre;
-      document.getElementById("specsIA").value = specs;
-      document.getElementById("descIA").value = desc;
+    function comprimirImagenDataUrl(dataUrl, maxSide = 1400, quality = 0.82) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width >= height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
     }
 
     document.getElementById("notasInput").addEventListener("input", generarBorradorIA);
@@ -502,8 +264,8 @@
       if (!file) return;
       currentPhotoName = file.name || "captura.jpg";
       const reader = new FileReader();
-      reader.onload = () => {
-        currentPhotoDataUrl = reader.result;
+      reader.onload = async () => {
+        currentPhotoDataUrl = await comprimirImagenDataUrl(reader.result);
         const img = document.getElementById("capturePreview");
         img.src = currentPhotoDataUrl;
         img.classList.remove("hidden");
@@ -517,11 +279,7 @@
     }
 
     function leerRespaldoLocal() {
-      try {
-        return JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || "[]"); } catch (_) { return []; }
     }
 
     async function cargarCola(mostrarAviso = false) {
@@ -547,9 +305,7 @@
 
     function actualizarContadorYRender() {
       document.getElementById("queueCount").textContent = colaItems.length;
-      if (!document.getElementById("viewQueue").classList.contains("hidden")) {
-        renderQueue();
-      }
+      if (!document.getElementById("viewQueue").classList.contains("hidden")) renderQueue();
     }
 
     async function guardarEnCola() {
@@ -562,13 +318,14 @@
         toast("Agrega una foto o notas del producto.");
         return;
       }
-
       generarBorradorIA();
 
       const payload = {
         action: "create",
         origen,
-        urlBorrador: currentPhotoDataUrl ? "LOCAL_CAPTURED" : "",
+        photoBase64: currentPhotoDataUrl || "",
+        photoName: currentPhotoName,
+        urlBorrador: "",
         urlFinal: "",
         costo,
         proveedor,
@@ -578,24 +335,7 @@
         descIA: limpiarSinComas(document.getElementById("descIA").value)
       };
 
-      const itemLocal = {
-        rowIndex: colaItems.length + 2,
-        ID_Lote: "EDR-LOCAL-" + Date.now().toString().slice(-5),
-        Fecha: new Date().toLocaleString("es-VE"),
-        Estado: "PENDIENTE_IMAGEN",
-        Origen_Foto: payload.origen,
-        URL_Borrador: currentPhotoDataUrl || "",
-        URL_Final: "",
-        Costo: payload.costo,
-        Proveedor: payload.proveedor,
-        Notas_Campo: payload.notas,
-        Nombre_IA: payload.nombreIA,
-        Specs_IA: payload.specsIA,
-        Desc_IA: payload.descIA,
-        _photoName: currentPhotoName
-      };
-
-      setSyncStatus("Guardando...", "warn");
+      setSyncStatus("Subiendo a nube...", "warn");
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
@@ -604,13 +344,28 @@
         });
         const data = await res.json();
         if (data.status !== "ok") throw new Error(data.message || "Error al guardar");
-        toast("Guardado en COLA_PENDIENTE (" + (data.id || "OK") + ").");
+        toast(data.url ? `Subida a nube (${data.id}).` : `Guardado (${data.id}).`);
         await cargarCola(false);
       } catch (err) {
-        colaItems.unshift(itemLocal);
+        colaItems.unshift({
+          rowIndex: colaItems.length + 2,
+          ID_Lote: "EDR-LOCAL-" + Date.now().toString().slice(-5),
+          Fecha: new Date().toLocaleString("es-VE"),
+          Estado: "PENDIENTE_IMAGEN",
+          Origen_Foto: "LOCAL_PENDIENTE",
+          URL_Borrador: currentPhotoDataUrl || "",
+          URL_Final: "",
+          Costo: costo,
+          Proveedor: proveedor,
+          Notas_Campo: notas,
+          Nombre_IA: payload.nombreIA,
+          Specs_IA: payload.specsIA,
+          Desc_IA: payload.descIA,
+          _photoName: currentPhotoName
+        });
         guardarRespaldoLocal(colaItems);
-        setSyncStatus("Guardado local", "warn");
-        toast("Guardado en respaldo local (revisa conexión/Shields).");
+        setSyncStatus("Respaldo local", "warn");
+        toast("Sin conexión a nube: quedó en respaldo local.");
         actualizarContadorYRender();
       }
 
@@ -634,133 +389,117 @@
 
     function descargarImagenItem(idx) {
       const item = colaItems[idx];
-      if (!item || !item.URL_Borrador || !item.URL_Borrador.startsWith("data:image")) {
-        toast("No hay imagen descargable en este borrador; usa Agregar enlace existente.");
-        return;
-      }
+      const src = item?.URL_Final || item?.URL_Borrador || "";
+      if (!src) return toast("No hay imagen para descargar.");
       const a = document.createElement("a");
-      a.href = item.URL_Borrador;
+      a.href = src;
       a.download = item._photoName || `${item.ID_Lote || "producto"}.jpg`;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      toast("Imagen descargada para editar.");
     }
 
     function toggleUrlInput(idx) {
-      const box = document.getElementById("urlBox_" + idx);
-      if (box) box.classList.toggle("open");
+      document.getElementById("urlBox_" + idx)?.classList.toggle("open");
     }
 
     function triggerReupload(idx) {
-      const input = document.getElementById("reuploadInput_" + idx);
-      if (input) input.click();
+      document.getElementById("reuploadInput_" + idx)?.click();
     }
 
-    function manejarImagenEditada(idx, event) {
+    async function manejarImagenEditada(idx, event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        colaItems[idx].URL_Borrador = reader.result;
-        colaItems[idx]._photoName = file.name;
-        guardarRespaldoLocal(colaItems);
-        renderQueue();
-        const box = document.getElementById("urlBox_" + idx);
-        if (box) box.classList.add("open");
-        toast("Versión editada cargada. Ahora pega o guarda el URL_Final.");
+      reader.onload = async () => {
+        const compressed = await comprimirImagenDataUrl(reader.result);
+        const item = colaItems[idx];
+        setSyncStatus("Subiendo editada...", "warn");
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "uploadPhoto",
+              rowIndex: item.rowIndex,
+              photoBase64: compressed,
+              photoName: file.name
+            })
+          });
+          const data = await res.json();
+          if (data.status !== "ok") throw new Error(data.message);
+          item.URL_Borrador = data.url;
+          item.URL_Final = data.url;
+          item.Origen_Foto = "IMGBB_CLOUD";
+          item.Estado = "LISTO_PARA_CATALOGO";
+          guardarRespaldoLocal(colaItems);
+          setSyncStatus("Sheets conectado", "ok");
+          toast("Imagen editada subida a nube.");
+          renderQueue();
+        } catch (err) {
+          toast("Error subiendo versión editada: " + err.message);
+        }
       };
       reader.readAsDataURL(file);
     }
 
     async function guardarUrlFinal(idx) {
       const item = colaItems[idx];
-      const input = document.getElementById("urlInput_" + idx);
-      const urlFinal = (input?.value || "").trim();
-      if (!urlFinal) {
-        toast("Pega un enlace de ImgBB o Google Drive.");
-        return;
-      }
-
+      const urlFinal = (document.getElementById("urlInput_" + idx)?.value || "").trim();
+      if (!urlFinal) return toast("Pega un enlace válido.");
       setSyncStatus("Actualizando...", "warn");
       try {
         if (item.rowIndex) {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "updateUrl",
-              rowIndex: item.rowIndex,
-              urlFinal
-            })
+            body: JSON.stringify({ action: "updateUrl", rowIndex: item.rowIndex, urlFinal })
           });
           const data = await res.json();
-          if (data.status !== "ok") throw new Error(data.message || "Error al actualizar");
+          if (data.status !== "ok") throw new Error(data.message);
         }
         item.URL_Final = urlFinal;
         item.Estado = "LISTO_PARA_CATALOGO";
         guardarRespaldoLocal(colaItems);
         setSyncStatus("Sheets conectado", "ok");
-        toast("URL_Final guardado y marcado como LISTO_PARA_CATALOGO.");
+        toast("URL_Final guardado.");
         renderQueue();
       } catch (err) {
-        item.URL_Final = urlFinal;
-        item.Estado = "LISTO_PARA_CATALOGO";
-        guardarRespaldoLocal(colaItems);
-        setSyncStatus("Respaldo local", "warn");
-        toast("Actualizado en respaldo local.");
-        renderQueue();
+        toast("Error actualizando URL: " + err.message);
       }
     }
 
     function renderQueue() {
       const container = document.getElementById("queueList");
       if (!colaItems.length) {
-        container.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">
-          No hay productos en COLA_PENDIENTE todavía.
-        </div>`;
+        container.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">No hay productos en COLA_PENDIENTE todavía.</div>`;
         return;
       }
-
       container.innerHTML = colaItems.map((item, idx) => {
         const estado = item.Estado || "PENDIENTE_IMAGEN";
         const isListo = estado === "LISTO_PARA_CATALOGO";
-        const thumb = item.URL_Final || (item.URL_Borrador?.startsWith("data:image") ? item.URL_Borrador : "");
-
+        const thumb = item.URL_Final || (item.URL_Borrador?.startsWith("http") || item.URL_Borrador?.startsWith("data:image") ? item.URL_Borrador : "");
         return `
           <div class="queue-item">
             <div class="queue-top">
-              ${thumb
-                ? `<img class="queue-thumb" src="${thumb}" alt="Producto" />`
-                : `<div class="queue-thumb" style="display:grid;place-items:center;color:var(--muted);font-size:11px;">Sin foto</div>`
-              }
+              ${thumb ? `<img class="queue-thumb" src="${thumb}" alt="Producto" />` : `<div class="queue-thumb" style="display:grid;place-items:center;color:var(--muted);font-size:11px;">Sin foto</div>`}
               <div class="queue-meta">
                 <span class="badge ${isListo ? "listo" : "pend"}">${estado}</span>
                 <div style="font-weight:700;">${item.Nombre_IA || item.Notas_Campo || "Borrador sin título"}</div>
-                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-                  ${item.ID_Lote || ""} · Costo: $${item.Costo || "—"} · ${item.Proveedor || "Sin proveedor"}
-                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${item.ID_Lote || ""} · Costo: $${item.Costo || "—"} · ${item.Proveedor || "Sin proveedor"}</div>
                 <div style="font-size:12px; color:var(--info); margin-top:6px;">${item.Specs_IA || ""}</div>
                 <div style="font-size:12px; color:var(--muted); margin-top:4px;">${item.Desc_IA || ""}</div>
                 ${item.URL_Final ? `<div style="font-size:12px; color:#86efac; margin-top:6px; word-break:break-all;">URL_Final: ${item.URL_Final}</div>` : ""}
               </div>
             </div>
-
             <div class="queue-actions">
-              <button type="button" class="btn sm" onclick="toggleUrlInput(${idx})">
-                Agregar enlace de imagen existente
-              </button>
-              <button type="button" class="btn sm" onclick="descargarImagenItem(${idx})">
-                Descargar imagen tomada
-              </button>
-              <button type="button" class="btn sm" onclick="triggerReupload(${idx})">
-                Subir versión editada
-              </button>
+              <button type="button" class="btn sm" onclick="toggleUrlInput(${idx})">Agregar enlace de imagen existente</button>
+              <button type="button" class="btn sm" onclick="descargarImagenItem(${idx})">Descargar imagen</button>
+              <button type="button" class="btn sm" onclick="triggerReupload(${idx})">Subir versión editada a nube</button>
               <input id="reuploadInput_${idx}" type="file" accept="image/*" class="hidden" onchange="manejarImagenEditada(${idx}, event)" />
             </div>
-
             <div id="urlBox_${idx}" class="url-inline">
-              <input id="urlInput_${idx}" type="url" placeholder="https://i.ibb.co/... o enlace directo" value="${item.URL_Final || ""}" />
+              <input id="urlInput_${idx}" type="url" placeholder="https://i.ibb.co/..." value="${item.URL_Final || ""}" />
               <button type="button" class="btn sm ok" onclick="guardarUrlFinal(${idx})">Guardar URL_Final</button>
             </div>
           </div>
@@ -770,10 +509,7 @@
 
     function abrirModalSheets() {
       const tbody = document.getElementById("sheetsTableBody");
-      const cols = [
-        "ID_Lote","Fecha","Estado","Origen_Foto","URL_Borrador","URL_Final",
-        "Costo","Proveedor","Notas_Campo","Nombre_IA","Specs_IA","Desc_IA"
-      ];
+      const cols = ["ID_Lote","Fecha","Estado","Origen_Foto","URL_Borrador","URL_Final","Costo","Proveedor","Notas_Campo","Nombre_IA","Specs_IA","Desc_IA"];
       tbody.innerHTML = colaItems.length
         ? colaItems.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")
         : `<tr><td colspan="12" style="text-align:center;color:var(--muted);">Sin filas cargadas</td></tr>`;
