@@ -181,7 +181,8 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKT-Ew_-CnllhGf0dyS-ONQMfdBeJJ0kqrzCnFctglSdobhIFKLvi2kTPbjrndzKh9Kg/exec";
-    const LOCAL_BACKUP_KEY = "edrunners_cola_backup_v3";
+    const IMGBB_UPLOAD_KEY = "74fe2dc676b3452d0f631d82225b5ee2";
+    const LOCAL_BACKUP_KEY = "edrunners_cola_backup_v2";
 
     let colaItems = [];
     let currentPhotoDataUrl = "";
@@ -230,7 +231,7 @@
       );
     }
 
-    function comprimirImagenDataUrl(dataUrl, maxSide = 1280, quality = 0.8) {
+    function comprimirImagenDataUrl(dataUrl, maxSide = 960, quality = 0.72) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -281,23 +282,32 @@
       try { return JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || "[]"); } catch (_) { return []; }
     }
 
-    async function postAppsScript(payload) {
-      const res = await fetch(SCRIPT_URL, {
+    async function subirDirectoImgBB(dataUrl, fileName) {
+      const cleanBase64 = (dataUrl || "").replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "").trim();
+      if (!cleanBase64) return "";
+
+      const form = new FormData();
+      form.append("image", cleanBase64);
+      form.append("name", (fileName || "edrunners").replace(/\.[^.]+$/, "").slice(0, 60));
+
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_UPLOAD_KEY)}`, {
         method: "POST",
+        body: form
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.data) {
+        throw new Error(data.error?.message || "ImgBB rechazó la subida");
+      }
+      return data.data.url || data.data.display_url || "";
+    }
+
+    async function postAppsScriptNoCors(payload) {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      const text = await res.text();
-      let data = {};
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        throw new Error("Respuesta no-JSON de Apps Script: " + text.slice(0, 140));
-      }
-      if (data.status !== "ok") {
-        throw new Error(data.message || "Error en Apps Script");
-      }
-      return data;
     }
 
     async function cargarCola(mostrarAviso = false) {
@@ -338,28 +348,53 @@
       }
       generarBorradorIA();
 
-      const payload = {
-        action: "create",
-        origen,
-        photoBase64: currentPhotoDataUrl || "",
-        photoName: currentPhotoName,
-        urlBorrador: "",
-        urlFinal: "",
-        costo,
-        proveedor,
-        notas,
-        nombreIA: document.getElementById("nombreIA").value.trim(),
-        specsIA: document.getElementById("specsIA").value.trim(),
-        descIA: limpiarSinComas(document.getElementById("descIA").value)
-      };
-
       setSyncStatus("Subiendo a nube...", "warn");
       try {
-        const data = await postAppsScript(payload);
-        toast(data.url ? `Subida a nube (${data.id}).` : `Guardado (${data.id}).`);
-        await cargarCola(false);
+        let urlCloud = "";
+        if (currentPhotoDataUrl) {
+          urlCloud = await subirDirectoImgBB(currentPhotoDataUrl, currentPhotoName);
+        }
+
+        const payload = {
+          action: "create",
+          origen: urlCloud ? "IMGBB_CLOUD" : origen,
+          photoBase64: "",
+          photoName: currentPhotoName,
+          urlBorrador: urlCloud,
+          urlFinal: urlCloud,
+          costo,
+          proveedor,
+          notas,
+          nombreIA: document.getElementById("nombreIA").value.trim(),
+          specsIA: document.getElementById("specsIA").value.trim(),
+          descIA: limpiarSinComas(document.getElementById("descIA").value)
+        };
+
+        await postAppsScriptNoCors(payload);
+
+        colaItems.unshift({
+          rowIndex: null,
+          ID_Lote: "EDR-" + Date.now().toString().slice(-6),
+          Fecha: new Date().toLocaleString("es-VE"),
+          Estado: urlCloud ? "LISTO_PARA_CATALOGO" : "PENDIENTE_IMAGEN",
+          Origen_Foto: payload.origen,
+          URL_Borrador: urlCloud,
+          URL_Final: urlCloud,
+          Costo: costo,
+          Proveedor: proveedor,
+          Notas_Campo: notas,
+          Nombre_IA: payload.nombreIA,
+          Specs_IA: payload.specsIA,
+          Desc_IA: payload.descIA,
+          _photoName: currentPhotoName
+        });
+        guardarRespaldoLocal(colaItems);
+
+        setSyncStatus("Enviado a Sheets", "ok");
+        toast(urlCloud ? "Foto subida a ImgBB y lote enviado a COLA_PENDIENTE." : "Lote enviado a COLA_PENDIENTE.");
         limpiarFormulario();
         cambiarTab("queue");
+        setTimeout(() => cargarCola(false), 1800);
       } catch (err) {
         setSyncStatus("Error nube", "warn");
         toast("Error al subir a nube: " + err.message);
@@ -409,20 +444,23 @@
         const item = colaItems[idx];
         setSyncStatus("Subiendo editada...", "warn");
         try {
-          const data = await postAppsScript({
-            action: "uploadPhoto",
-            rowIndex: item.rowIndex,
-            photoBase64: compressed,
-            photoName: file.name
-          });
-          item.URL_Borrador = data.url;
-          item.URL_Final = data.url;
+          const urlCloud = await subirDirectoImgBB(compressed, file.name);
+          if (item.rowIndex) {
+            await postAppsScriptNoCors({
+              action: "updateUrl",
+              rowIndex: item.rowIndex,
+              urlFinal: urlCloud
+            });
+          }
+          item.URL_Borrador = urlCloud;
+          item.URL_Final = urlCloud;
           item.Origen_Foto = "IMGBB_CLOUD";
           item.Estado = "LISTO_PARA_CATALOGO";
           guardarRespaldoLocal(colaItems);
           setSyncStatus("Sheets conectado", "ok");
-          toast("Imagen editada subida a nube.");
+          toast("Versión editada subida a ImgBB y enviada a Sheets.");
           renderQueue();
+          setTimeout(() => cargarCola(false), 1800);
         } catch (err) {
           setSyncStatus("Error nube", "warn");
           toast("Error subiendo versión editada: " + err.message);
@@ -438,14 +476,15 @@
       setSyncStatus("Actualizando...", "warn");
       try {
         if (item.rowIndex) {
-          await postAppsScript({ action: "updateUrl", rowIndex: item.rowIndex, urlFinal });
+          await postAppsScriptNoCors({ action: "updateUrl", rowIndex: item.rowIndex, urlFinal });
         }
         item.URL_Final = urlFinal;
         item.Estado = "LISTO_PARA_CATALOGO";
         guardarRespaldoLocal(colaItems);
         setSyncStatus("Sheets conectado", "ok");
-        toast("URL_Final guardado.");
+        toast("URL_Final enviado a Sheets.");
         renderQueue();
+        setTimeout(() => cargarCola(false), 1800);
       } catch (err) {
         setSyncStatus("Error nube", "warn");
         toast("Error actualizando URL: " + err.message);
