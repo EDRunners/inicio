@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EDRunners — Capturador de Inventario Inteligente</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #263248;
+      --text: #eef3fb;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --err: #ef4444;
+      --info: #38bdf8;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b0f17;
+      font-size: 14px;
+    }
+    .brand h1 { font-size: 15px; margin: 0; }
+    .brand small { color: var(--muted); font-size: 12px; display: block; }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(34,197,94,.35); }
+    .pill.warn { color: var(--warn); border-color: rgba(234,179,8,.35); }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0f17;
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.ok {
+      background: rgba(34,197,94,.16);
+      border-color: rgba(34,197,94,.45);
+      color: #86efac;
+    }
+    .btn.sm { padding: 7px 10px; font-size: 12px; }
+
+    .preview-box {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      text-align: center;
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    .ai-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .ai-box h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--info);
+    }
+
+    .queue-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .queue-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .queue-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .queue-meta { flex: 1; min-width: 220px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .badge.pend { background: rgba(234,179,8,.18); color: #fde047; }
+    .badge.listo { background: rgba(34,197,94,.18); color: #86efac; }
+
+    .queue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .url-inline {
+      display: none;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .url-inline.open { display: flex; }
+    .url-inline input { flex: 1; min-width: 220px; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      display: none;
+      max-width: 340px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.72);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 960px;
+      width: 100%;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface-2); color: var(--info); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">ED</div>
+      <div>
+        <h1>EDRunners Capturador</h1>
+        <small>Modo Cola / Borrador → Google Sheets (COLA_PENDIENTE)</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="syncStatus" class="pill warn">Listo</span>
+      <button class="btn sm" onclick="cargarCola(true)">Actualizar cola</button>
+      <button class="btn sm" onclick="abrirModalSheets()">Ver estructura Sheets</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button id="tabCapture" class="tab-btn active" onclick="cambiarTab('capture')">
+        Nueva Captura
+      </button>
+      <button id="tabQueue" class="tab-btn" onclick="cambiarTab('queue')">
+        Cola Pendiente (<span id="queueCount">0</span>)
+      </button>
+    </div>
+
+    <!-- PESTAÑA 1: NUEVA CAPTURA -->
+    <section id="viewCapture">
+      <div class="card">
+        <div class="preview-box">
+          <img id="capturePreview" src="" alt="Vista previa" class="hidden" />
+          <div id="capturePlaceholder" style="color: var(--muted); font-size: 13px;">
+            Toma o selecciona una foto del producto para iniciar el borrador.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="photoInput">Foto del producto (cámara o galería)</label>
+            <input id="photoInput" type="file" accept="image/*" capture="environment" />
+          </div>
+          <div>
+            <label for="origenSelect">Origen inicial de imagen</label>
+            <select id="origenSelect">
+              <option value="POR_SUBIR">POR_SUBIR (editar / subir en PC)</option>
+              <option value="ENLACE_EXTERNO">ENLACE_EXTERNO (agregar URL luego)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+            <label for="costoInput">Precio costo ($)</label>
+            <input id="costoInput" type="number" step="0.01" placeholder="Ej. 18.50" />
+          </div>
+          <div>
+            <label for="proveedorInput">Lugar / Proveedor</label>
+            <input id="proveedorInput" type="text" list="proveedoresList" placeholder="Ej. Importadora Centro" />
+            <datalist id="proveedoresList">
+              <option value="Importadora Centro (Barquisimeto)"></option>
+              <option value="Tienda Centro"></option>
+              <option value="Mayorista Cabudare"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="notasInput">Notas rápidas / nombre / funciones</label>
+          <textarea id="notasInput" placeholder="Ej. Prensa térmica portátil Calogy para gorras, placa curva 410°F, incluye base"></textarea>
+        </div>
+
+        <div class="ai-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h3>Borrador estructurado (reglas EDRunners)</h3>
+            <button type="button" class="btn sm" onclick="generarBorradorIA()">Regenerar borrador</button>
+          </div>
+          <div style="margin-top:8px;">
+            <label for="nombreIA">NOMBRE</label>
+            <input id="nombreIA" type="text" placeholder="Se genera automáticamente al escribir notas" />
+          </div>
+          <div style="margin-top:8px;">
+            <label for="specsIA">ESPECIFICACIONES (separadas por /)</label>
+            <input id="specsIA" type="text" placeholder="📦 Característica 1 / ⚡ Característica 2" />
+          </div>
+          <div style="margin-top:8px;">
+            <label for="descIA">DESCRIPCIÓN (sin comas)</label>
+            <textarea id="descIA" placeholder="Descripción comercial sin comas"></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn primary" style="flex:1;" onclick="guardarEnCola()">
+            Guardar en Cola Borrador (Google Sheets)
+          </button>
+          <button type="button" class="btn" onclick="limpiarFormulario()">Limpiar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: COLA PENDIENTE -->
+    <section id="viewQueue" class="hidden">
+      <div id="queueList"></div>
+    </section>
+  </main>
+
+  <!-- MODAL ESTRUCTURA SHEETS -->
+  <div id="sheetsModal" class="modal-backdrop" onclick="if(event.target===this) cerrarModalSheets()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">COLA_PENDIENTE — 12 Columnas (A–L)</h3>
+        <button class="btn sm" onclick="cerrarModalSheets()">Cerrar</button>
+      </div>
+      <div style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID_Lote</th><th>Fecha</th><th>Estado</th><th>Origen_Foto</th>
+              <th>URL_Borrador</th><th>URL_Final</th><th>Costo</th><th>Proveedor</th>
+              <th>Notas_Campo</th><th>Nombre_IA</th><th>Specs_IA</th><th>Desc_IA</th>
+            </tr>
+          </thead>
+          <tbody id="sheetsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKT-Ew_-CnllhGf0dyS-ONQMfdBeJJ0kqrzCnFctglSdobhIFKLvi2kTPbjrndzKh9Kg/exec";
+    const LOCAL_BACKUP_KEY = "edrunners_cola_backup_v1";
+
+    let colaItems = [];
+    let currentPhotoDataUrl = "";
+    let currentPhotoName = "captura.jpg";
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
+    }
+
+    function setSyncStatus(text, type = "warn") {
+      const el = document.getElementById("syncStatus");
+      el.textContent = text;
+      el.className = "pill " + type;
+    }
+
+    function cambiarTab(tab) {
+      const isCapture = tab === "capture";
+      document.getElementById("tabCapture").classList.toggle("active", isCapture);
+      document.getElementById("tabQueue").classList.toggle("active", !isCapture);
+      document.getElementById("viewCapture").classList.toggle("hidden", !isCapture);
+      document.getElementById("viewQueue").classList.toggle("hidden", isCapture);
+      if (!isCapture) renderQueue();
+    }
+
+    function limpiarSinComas(str) {
+      return (str || "").replace(/,/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function generarBorradorIA() {
+      const notas = (document.getElementById("notasInput").value || "").trim();
+      const proveedor = (document.getElementById("proveedorInput").value || "").trim();
+      if (!notas) return;
+
+      const partes = notas.split(/[\n.]+/).map(s => s.trim()).filter(Boolean);
+      const nombre = partes[0].slice(0, 90);
+      const specs = [
+        "📦 " + (partes[0] || "Producto EDRunners"),
+        partes[1] ? "⚙️ " + partes[1] : "⚡ Calidad verificada",
+        proveedor ? "🏪 Disponible en " + proveedor : "🚚 Envío disponible"
+      ].join(" / ");
+
+      const desc = limpiarSinComas(
+        `${notas} Producto disponible en catalogo EDRunners con revision previa de calidad y entrega rapida`
+      );
+
+      document.getElementById("nombreIA").value = nombre;
+      document.getElementById("specsIA").value = specs;
+      document.getElementById("descIA").value = desc;
+    }
+
+    document.getElementById("notasInput").addEventListener("input", generarBorradorIA);
+    document.getElementById("proveedorInput").addEventListener("input", generarBorradorIA);
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      currentPhotoName = file.name || "captura.jpg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentPhotoDataUrl = reader.result;
+        const img = document.getElementById("capturePreview");
+        img.src = currentPhotoDataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("capturePlaceholder").classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function guardarRespaldoLocal(items) {
+      try { localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(items)); } catch (_) {}
+    }
+
+    function leerRespaldoLocal() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function cargarCola(mostrarAviso = false) {
+      setSyncStatus("Sincronizando...", "warn");
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "GET" });
+        const data = await res.json();
+        if (data.status === "ok" && Array.isArray(data.items)) {
+          colaItems = data.items;
+          guardarRespaldoLocal(colaItems);
+          setSyncStatus("Sheets conectado", "ok");
+          if (mostrarAviso) toast("Cola actualizada desde Google Sheets.");
+        } else {
+          throw new Error(data.message || "Respuesta inválida");
+        }
+      } catch (err) {
+        colaItems = leerRespaldoLocal();
+        setSyncStatus("Respaldo local", "warn");
+        if (mostrarAviso) toast("No se pudo leer Sheets; mostrando respaldo local.");
+      }
+      actualizarContadorYRender();
+    }
+
+    function actualizarContadorYRender() {
+      document.getElementById("queueCount").textContent = colaItems.length;
+      if (!document.getElementById("viewQueue").classList.contains("hidden")) {
+        renderQueue();
+      }
+    }
+
+    async function guardarEnCola() {
+      const costo = document.getElementById("costoInput").value.trim();
+      const proveedor = document.getElementById("proveedorInput").value.trim();
+      const notas = document.getElementById("notasInput").value.trim();
+      const origen = document.getElementById("origenSelect").value;
+
+      if (!notas && !currentPhotoDataUrl) {
+        toast("Agrega una foto o notas del producto.");
+        return;
+      }
+
+      generarBorradorIA();
+
+      const payload = {
+        action: "create",
+        origen,
+        urlBorrador: currentPhotoDataUrl ? "LOCAL_CAPTURED" : "",
+        urlFinal: "",
+        costo,
+        proveedor,
+        notas,
+        nombreIA: document.getElementById("nombreIA").value.trim(),
+        specsIA: document.getElementById("specsIA").value.trim(),
+        descIA: limpiarSinComas(document.getElementById("descIA").value)
+      };
+
+      const itemLocal = {
+        rowIndex: colaItems.length + 2,
+        ID_Lote: "EDR-LOCAL-" + Date.now().toString().slice(-5),
+        Fecha: new Date().toLocaleString("es-VE"),
+        Estado: "PENDIENTE_IMAGEN",
+        Origen_Foto: payload.origen,
+        URL_Borrador: currentPhotoDataUrl || "",
+        URL_Final: "",
+        Costo: payload.costo,
+        Proveedor: payload.proveedor,
+        Notas_Campo: payload.notas,
+        Nombre_IA: payload.nombreIA,
+        Specs_IA: payload.specsIA,
+        Desc_IA: payload.descIA,
+        _photoName: currentPhotoName
+      };
+
+      setSyncStatus("Guardando...", "warn");
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status !== "ok") throw new Error(data.message || "Error al guardar");
+        toast("Guardado en COLA_PENDIENTE (" + (data.id || "OK") + ").");
+        await cargarCola(false);
+      } catch (err) {
+        colaItems.unshift(itemLocal);
+        guardarRespaldoLocal(colaItems);
+        setSyncStatus("Guardado local", "warn");
+        toast("Guardado en respaldo local (revisa conexión/Shields).");
+        actualizarContadorYRender();
+      }
+
+      limpiarFormulario();
+      cambiarTab("queue");
+    }
+
+    function limpiarFormulario() {
+      document.getElementById("photoInput").value = "";
+      document.getElementById("costoInput").value = "";
+      document.getElementById("proveedorInput").value = "";
+      document.getElementById("notasInput").value = "";
+      document.getElementById("nombreIA").value = "";
+      document.getElementById("specsIA").value = "";
+      document.getElementById("descIA").value = "";
+      currentPhotoDataUrl = "";
+      currentPhotoName = "captura.jpg";
+      document.getElementById("capturePreview").classList.add("hidden");
+      document.getElementById("capturePlaceholder").classList.remove("hidden");
+    }
+
+    function descargarImagenItem(idx) {
+      const item = colaItems[idx];
+      if (!item || !item.URL_Borrador || !item.URL_Borrador.startsWith("data:image")) {
+        toast("No hay imagen descargable en este borrador; usa Agregar enlace existente.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = item.URL_Borrador;
+      a.download = item._photoName || `${item.ID_Lote || "producto"}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("Imagen descargada para editar.");
+    }
+
+    function toggleUrlInput(idx) {
+      const box = document.getElementById("urlBox_" + idx);
+      if (box) box.classList.toggle("open");
+    }
+
+    function triggerReupload(idx) {
+      const input = document.getElementById("reuploadInput_" + idx);
+      if (input) input.click();
+    }
+
+    function manejarImagenEditada(idx, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        colaItems[idx].URL_Borrador = reader.result;
+        colaItems[idx]._photoName = file.name;
+        guardarRespaldoLocal(colaItems);
+        renderQueue();
+        const box = document.getElementById("urlBox_" + idx);
+        if (box) box.classList.add("open");
+        toast("Versión editada cargada. Ahora pega o guarda el URL_Final.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function guardarUrlFinal(idx) {
+      const item = colaItems[idx];
+      const input = document.getElementById("urlInput_" + idx);
+      const urlFinal = (input?.value || "").trim();
+      if (!urlFinal) {
+        toast("Pega un enlace de ImgBB o Google Drive.");
+        return;
+      }
+
+      setSyncStatus("Actualizando...", "warn");
+      try {
+        if (item.rowIndex) {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateUrl",
+              rowIndex: item.rowIndex,
+              urlFinal
+            })
+          });
+          const data = await res.json();
+          if (data.status !== "ok") throw new Error(data.message || "Error al actualizar");
+        }
+        item.URL_Final = urlFinal;
+        item.Estado = "LISTO_PARA_CATALOGO";
+        guardarRespaldoLocal(colaItems);
+        setSyncStatus("Sheets conectado", "ok");
+        toast("URL_Final guardado y marcado como LISTO_PARA_CATALOGO.");
+        renderQueue();
+      } catch (err) {
+        item.URL_Final = urlFinal;
+        item.Estado = "LISTO_PARA_CATALOGO";
+        guardarRespaldoLocal(colaItems);
+        setSyncStatus("Respaldo local", "warn");
+        toast("Actualizado en respaldo local.");
+        renderQueue();
+      }
+    }
+
+    function renderQueue() {
+      const container = document.getElementById("queueList");
+      if (!colaItems.length) {
+        container.innerHTML = `<div class="card" style="color:var(--muted); text-align:center;">
+          No hay productos en COLA_PENDIENTE todavía.
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = colaItems.map((item, idx) => {
+        const estado = item.Estado || "PENDIENTE_IMAGEN";
+        const isListo = estado === "LISTO_PARA_CATALOGO";
+        const thumb = item.URL_Final || (item.URL_Borrador?.startsWith("data:image") ? item.URL_Borrador : "");
+
+        return `
+          <div class="queue-item">
+            <div class="queue-top">
+              ${thumb
+                ? `<img class="queue-thumb" src="${thumb}" alt="Producto" />`
+                : `<div class="queue-thumb" style="display:grid;place-items:center;color:var(--muted);font-size:11px;">Sin foto</div>`
+              }
+              <div class="queue-meta">
+                <span class="badge ${isListo ? "listo" : "pend"}">${estado}</span>
+                <div style="font-weight:700;">${item.Nombre_IA || item.Notas_Campo || "Borrador sin título"}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                  ${item.ID_Lote || ""} · Costo: $${item.Costo || "—"} · ${item.Proveedor || "Sin proveedor"}
+                </div>
+                <div style="font-size:12px; color:var(--info); margin-top:6px;">${item.Specs_IA || ""}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">${item.Desc_IA || ""}</div>
+                ${item.URL_Final ? `<div style="font-size:12px; color:#86efac; margin-top:6px; word-break:break-all;">URL_Final: ${item.URL_Final}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="queue-actions">
+              <button type="button" class="btn sm" onclick="toggleUrlInput(${idx})">
+                Agregar enlace de imagen existente
+              </button>
+              <button type="button" class="btn sm" onclick="descargarImagenItem(${idx})">
+                Descargar imagen tomada
+              </button>
+              <button type="button" class="btn sm" onclick="triggerReupload(${idx})">
+                Subir versión editada
+              </button>
+              <input id="reuploadInput_${idx}" type="file" accept="image/*" class="hidden" onchange="manejarImagenEditada(${idx}, event)" />
+            </div>
+
+            <div id="urlBox_${idx}" class="url-inline">
+              <input id="urlInput_${idx}" type="url" placeholder="https://i.ibb.co/... o enlace directo" value="${item.URL_Final || ""}" />
+              <button type="button" class="btn sm ok" onclick="guardarUrlFinal(${idx})">Guardar URL_Final</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function abrirModalSheets() {
+      const tbody = document.getElementById("sheetsTableBody");
+      const cols = [
+        "ID_Lote","Fecha","Estado","Origen_Foto","URL_Borrador","URL_Final",
+        "Costo","Proveedor","Notas_Campo","Nombre_IA","Specs_IA","Desc_IA"
+      ];
+      tbody.innerHTML = colaItems.length
+        ? colaItems.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="12" style="text-align:center;color:var(--muted);">Sin filas cargadas</td></tr>`;
+      document.getElementById("sheetsModal").classList.add("open");
+    }
+
+    function cerrarModalSheets() {
+      document.getElementById("sheetsModal").classList.remove("open");
+    }
+
+    cargarCola(false);
+  </script>
+</body>
+</html>
